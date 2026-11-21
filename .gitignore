@@ -1,0 +1,8 @@
+.env
+/vendor/
+/storage/uploads/*
+/storage/logs/*
+!/storage/uploads/.gitkeep
+!/storage/logs/.gitkeep
+.vscode/
+.idea/
