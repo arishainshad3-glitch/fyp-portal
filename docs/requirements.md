@@ -59,3 +59,18 @@ The portal brings the Final Year Project process into one place: group formation
 - A native Android or iOS app
 - Integration with any other university system
 - Video calls or a virtual viva
+## Database notes (Week 02)
+
+**Tables added beyond the 16 in the data model**
+
+- `group_join_requests`: lets a student ask to join a group, so the group can accept or reject the request.
+- `supervisor_preferences`: stores the order in which a group prefers supervisors, to support supervisor assignment.
+- `password_resets`: stores hashed, expiring tokens so users can reset a forgotten password.
+
+**Column naming**
+
+- `supervisor_preferences.preference_order` is used instead of `rank`, because `rank` is a reserved word in MySQL 8.
+
+**Constraints**
+
+- No constraint from the data model was dropped or loosened.
