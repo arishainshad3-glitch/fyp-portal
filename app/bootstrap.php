@@ -41,3 +41,4 @@ load_env(BASE_PATH . '/.env');
 
 error_reporting(E_ALL);
 ini_set('display_errors', env('APP_ENV', 'production') === 'development' ? '1' : '0');
+require __DIR__ . '/db.php';
