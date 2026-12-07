@@ -1,8 +1,16 @@
 <?php
 declare(strict_types=1);
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+// Escape text for HTML output.
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function redirect(string $path): never
+{
+    header('Location: ' . $path);
+    exit;
 }
 
 // One-time message shown after a redirect.
@@ -29,8 +37,7 @@ function csrf_token(): string
 
 function csrf_field(): string
 {
-    return '<input type="hidden" name="csrf" value="'
-        . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
 }
 
 function csrf_valid(): bool
@@ -39,43 +46,28 @@ function csrf_valid(): bool
         && hash_equals($_SESSION['csrf'], (string) $_POST['csrf']);
 }
 
-// Shared page layout.
+// Page output goes through one shared layout (app/views/layout.php).
 function page_top(string $title): void
 {
-    $flash = take_flash();
-    ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> - FYP Portal</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
-  <div class="container">
-    <span class="navbar-brand">FYP Portal</span>
-    <div class="navbar-nav">
-      <a class="nav-link" href="campuses.php">Campuses</a>
-      <a class="nav-link" href="batches.php">Batches</a>
-    </div>
-  </div>
-</nav>
-<main class="container">
-<?php if ($flash): ?>
-  <div class="alert alert-<?= htmlspecialchars($flash['type'], ENT_QUOTES, 'UTF-8') ?>">
-    <?= htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') ?>
-  </div>
-<?php endif; ?>
-<?php
+    $GLOBALS['page_title'] = $title;
+    ob_start();
 }
 
 function page_bottom(): void
 {
-    ?>
-</main>
-</body>
-</html>
-<?php
+    $content = (string) ob_get_clean();
+    $title = (string) ($GLOBALS['page_title'] ?? 'FYP Portal');
+    $flash = take_flash();
+    $user = current_user();
+    require __DIR__ . '/views/layout.php';
+}
+
+// Stop with an error page (403 not allowed, 404 not found).
+function abort(int $code, string $message): never
+{
+    http_response_code($code);
+    page_top($code === 403 ? 'Access denied' : 'Not found');
+    echo '<div class="alert alert-danger">' . e($message) . '</div>';
+    page_bottom();
+    exit;
 }

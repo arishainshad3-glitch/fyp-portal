@@ -43,3 +43,4 @@ error_reporting(E_ALL);
 ini_set('display_errors', env('APP_ENV', 'production') === 'development' ? '1' : '0');
 require __DIR__ . '/db.php';
 require __DIR__ . '/helpers.php';
+require __DIR__ . '/auth.php';

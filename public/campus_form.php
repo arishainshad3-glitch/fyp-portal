@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../app/bootstrap.php';
+require_role('admin');
 
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 $editing = $id !== false && $id > 0;
