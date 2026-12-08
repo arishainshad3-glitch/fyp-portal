@@ -1,6 +1,7 @@
 <?php
 /** @var string $title */
 /** @var string $content */
+/** @var bool $bare */
 /** @var array|null $flash */
 /** @var array|null $user */
 
@@ -13,6 +14,7 @@ if ($user) {
         $links[] = ['Batches', '/batches.php'];
     }
 }
+$currentPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,12 +22,22 @@ if ($user) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($title) ?> - FYP Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/app.css" rel="stylesheet">
 </head>
-<body>
-<nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+<body class="<?= $bare ? 'bare' : '' ?>">
+<?php if ($bare): ?>
+<?= $content ?>
+<?php else: ?>
+<nav class="navbar navbar-expand-md site-nav mb-4">
   <div class="container">
-    <span class="navbar-brand">FYP Portal</span>
+    <span class="navbar-brand d-flex align-items-center gap-2">
+      <img src="/images/logo.png" alt="University logo" height="38" onerror="this.style.display='none'">
+      FYP Portal
+    </span>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false"
             aria-label="Toggle navigation">
@@ -34,14 +46,16 @@ if ($user) {
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto">
         <?php foreach ($links as [$label, $href]): ?>
-          <li class="nav-item"><a class="nav-link" href="<?= e($href) ?>"><?= e($label) ?></a></li>
+          <li class="nav-item">
+            <a class="nav-link<?= $currentPath === $href ? ' active' : '' ?>" href="<?= e($href) ?>"><?= e($label) ?></a>
+          </li>
         <?php endforeach; ?>
       </ul>
       <?php if ($user): ?>
-        <form method="post" action="/logout.php" class="d-flex align-items-center gap-2 mb-0">
+        <form method="post" action="/logout.php" class="d-flex align-items-center gap-3 mb-0">
           <?= csrf_field() ?>
-          <span class="navbar-text"><?= e($user['name']) ?> (<?= e($user['role']) ?>)</span>
-          <button class="btn btn-sm btn-outline-light" type="submit">Sign out</button>
+          <span class="navbar-text"><?= e($user['name']) ?> &middot; <?= e(ucfirst($user['role'])) ?></span>
+          <button class="btn btn-sm btn-outline-primary" type="submit">Sign out</button>
         </form>
       <?php endif; ?>
     </div>
@@ -53,6 +67,10 @@ if ($user) {
 <?php endif; ?>
 <?= $content ?>
 </main>
+<footer class="site-footer">
+  <div class="container">FYP Portal &middot; Final Year Project Management</div>
+</footer>
+<?php endif; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

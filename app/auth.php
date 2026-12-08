@@ -21,10 +21,15 @@ function dashboard_path(string $role): string
 }
 
 // The signed-in user, read fresh from the database (so a disabled account loses access at once).
-function current_user(): ?array
+function current_user(bool $refresh = false): ?array
 {
     static $loaded = false;
     static $user = null;
+
+    if ($refresh) {
+        $loaded = false;
+        $user = null;
+    }
 
     if ($loaded) {
         return $user;
@@ -68,6 +73,7 @@ function attempt_login(string $email, string $password): bool
     session_regenerate_id(true);
     unset($_SESSION['csrf']);
     $_SESSION['user_id'] = (int) $row['id'];
+     current_user(true);
     return true;
 }
 

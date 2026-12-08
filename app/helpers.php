@@ -47,9 +47,11 @@ function csrf_valid(): bool
 }
 
 // Page output goes through one shared layout (app/views/layout.php).
-function page_top(string $title): void
+// Pass $bare = true for pages that draw their own full-screen design (the sign-in page).
+function page_top(string $title, bool $bare = false): void
 {
     $GLOBALS['page_title'] = $title;
+    $GLOBALS['page_bare'] = $bare;
     ob_start();
 }
 
@@ -57,6 +59,7 @@ function page_bottom(): void
 {
     $content = (string) ob_get_clean();
     $title = (string) ($GLOBALS['page_title'] ?? 'FYP Portal');
+    $bare = (bool) ($GLOBALS['page_bare'] ?? false);
     $flash = take_flash();
     $user = current_user();
     require __DIR__ . '/views/layout.php';
