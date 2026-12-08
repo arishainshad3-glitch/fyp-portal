@@ -7,6 +7,9 @@ if ($user !== null) {
     redirect(dashboard_path($user['role']));
 }
 
+// Read the one-time message here, because this page draws its own layout.
+$flash = take_flash();
+
 $email = '';
 $errors = [];
 
@@ -26,38 +29,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-page_top('Sign in');
+page_top('Sign in', true);
 ?>
-<div class="row justify-content-center">
-  <div class="col-md-6 col-lg-4">
-    <h1 class="h3 mb-3">Sign in</h1>
+<div class="login-split">
+  <section class="login-brand">
+    <img class="login-logo" src="/images/logo.png" alt="University of Poonch Rawalakot logo">
+    <h2>University of Poonch Rawalakot</h2>
+    <p>Final Year Project Portal for the Department of Computer Science.</p>
+  </section>
 
-    <?php if (isset($_GET['signed_out'])): ?>
-      <div class="alert alert-success">You have been signed out.</div>
-    <?php endif; ?>
+  <section class="login-panel">
+    <div class="login-form">
+      <h1>Welcome back</h1>
+      <p class="tagline">Sign in to continue to your dashboard.</p>
 
-    <?php if ($errors): ?>
-      <div class="alert alert-danger">
-        <?php foreach ($errors as $error): ?>
-          <div><?= e($error) ?></div>
-        <?php endforeach; ?>
-      </div>
-    <?php endif; ?>
+      <?php if ($flash): ?>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
+      <?php endif; ?>
 
-    <form method="post" novalidate>
-      <?= csrf_field() ?>
-      <div class="mb-3">
-        <label class="form-label" for="email">Email</label>
-        <input class="form-control" type="email" id="email" name="email"
-               value="<?= e($email) ?>" autocomplete="username">
-      </div>
-      <div class="mb-3">
-        <label class="form-label" for="password">Password</label>
-        <input class="form-control" type="password" id="password" name="password"
-               autocomplete="current-password">
-      </div>
-      <button class="btn btn-primary w-100" type="submit">Sign in</button>
-    </form>
-  </div>
+      <?php if (isset($_GET['signed_out'])): ?>
+        <div class="alert alert-success">You have been signed out.</div>
+      <?php endif; ?>
+
+      <?php if ($errors): ?>
+        <div class="alert alert-danger">
+          <?php foreach ($errors as $error): ?>
+            <div><?= e($error) ?></div>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+
+      <form method="post" novalidate>
+        <?= csrf_field() ?>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email"
+                 value="<?= e($email) ?>" autocomplete="username">
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password"
+                 autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
 </div>
 <?php page_bottom(); ?>
