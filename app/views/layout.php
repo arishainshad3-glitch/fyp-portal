@@ -8,6 +8,14 @@
 $links = [];
 if ($user) {
     $links[] = ['Dashboard', dashboard_path($user['role'])];
+    if ($user['role'] === 'student') {
+        $links[] = ['My group', '/student/group.php'];
+        $links[] = ['My topic', '/student/topic.php'];
+    }
+    if ($user['role'] === 'committee') {
+        $links[] = ['Topics', '/committee/topics.php'];
+        $links[] = ['Allocation', '/committee/allocate.php'];
+    }
     if ($user['role'] === 'admin') {
         $links[] = ['Users', '/admin/users.php'];
         $links[] = ['Campuses', '/campuses.php'];
