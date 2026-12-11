@@ -51,21 +51,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              SET supervisor_id = ?, allocated_by = ?, allocated_at = NOW()
              WHERE id = ?'
         );
-        $stmt->execute([$supervisorId, $user['id'], $groupId]);
+         $stmt->execute([$supervisorId, $user['id'], $groupId]);
+
+        notify_group($groupId, 'Your group has been allocated a supervisor: ' . $supervisor['name'] . '.', '/student/group.php');
+        notify($supervisorId, 'A group has been allocated to you.', '/supervisor/dashboard.php');
 
         $pdo->commit();
         flash('success', 'Supervisor allocated.');
-    } catch (RuntimeException $ex) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        flash('danger', $ex->getMessage());
     } catch (PDOException $ex) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         throw $ex;
-    }
+    } catch (RuntimeException $ex) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        flash('danger', $ex->getMessage());
+    } 
 
     redirect('/committee/allocate.php');
 }

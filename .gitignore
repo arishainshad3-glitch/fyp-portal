@@ -6,3 +6,5 @@
 !/storage/logs/.gitkeep
 .vscode/
 .idea/
+/storage/uploads/*
+/storage/logs/*

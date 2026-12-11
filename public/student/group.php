@@ -102,11 +102,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->commit();
                 flash('success', 'You joined the group.');
                 redirect('/student/group.php');
-            } catch (RuntimeException $ex) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-                $errors[] = $ex->getMessage();
             } catch (PDOException $ex) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
@@ -116,6 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     throw $ex;
                 }
+            } catch (RuntimeException $ex) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $errors[] = $ex->getMessage();
             }
         }
     }

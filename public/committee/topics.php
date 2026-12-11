@@ -30,6 +30,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         if ($stmt->rowCount() === 1) {
+            $info = $pdo->prepare('SELECT group_id, title FROM topics WHERE id = ?');
+            $info->execute([$topicId]);
+            $topicRow = $info->fetch();
+            if ($topicRow) {
+                $labels = [
+                    'approved'          => 'approved',
+                    'rejected'          => 'rejected',
+                    'changes_requested' => 'returned for changes',
+                ];
+                notify_group(
+                    (int) $topicRow['group_id'],
+                    'Your topic "' . $topicRow['title'] . '" was ' . $labels[$decision] . '.',
+                    '/student/topic.php'
+                );
+            }
             flash('success', 'Decision saved.');
         } else {
             flash('danger', 'This topic is no longer pending, so it was not changed.');

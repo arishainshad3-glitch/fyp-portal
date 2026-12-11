@@ -11,16 +11,26 @@ if ($user) {
     if ($user['role'] === 'student') {
         $links[] = ['My group', '/student/group.php'];
         $links[] = ['My topic', '/student/topic.php'];
+        $links[] = ['Logs', '/student/logs.php'];
+        $links[] = ['Documents', '/student/documents.php'];
+    }
+    if ($user['role'] === 'supervisor') {
+        $links[] = ['Logs', '/supervisor/logs.php'];
+        $links[] = ['Documents', '/documents.php'];
     }
     if ($user['role'] === 'committee') {
         $links[] = ['Topics', '/committee/topics.php'];
         $links[] = ['Allocation', '/committee/allocate.php'];
+        $links[] = ['Deadlines', '/committee/deadlines.php'];
+        $links[] = ['Documents', '/documents.php'];
     }
     if ($user['role'] === 'admin') {
         $links[] = ['Users', '/admin/users.php'];
         $links[] = ['Campuses', '/campuses.php'];
         $links[] = ['Batches', '/batches.php'];
     }
+    $links[] = ['Announcements', '/announcements.php'];
+    $links[] = ['Notifications' . ($unread > 0 ? ' (' . $unread . ')' : ''), '/notifications.php'];
 }
 $currentPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 ?>

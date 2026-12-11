@@ -62,6 +62,7 @@ function page_bottom(): void
     $bare = (bool) ($GLOBALS['page_bare'] ?? false);
     $flash = take_flash();
     $user = current_user();
+    $unread = $user !== null ? unread_count((int) $user['id']) : 0;
     require __DIR__ . '/views/layout.php';
 }
 

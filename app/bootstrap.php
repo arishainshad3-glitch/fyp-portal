@@ -46,3 +46,4 @@ ini_set('display_errors', env('APP_ENV', 'production') === 'development' ? '1' :
 require __DIR__ . '/db.php';
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/notify.php';
