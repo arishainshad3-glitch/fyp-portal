@@ -4,6 +4,7 @@
 /** @var bool $bare */
 /** @var array|null $flash */
 /** @var array|null $user */
+/** @var int $unread */
 
 $links = [];
 if ($user) {
@@ -13,21 +14,31 @@ if ($user) {
         $links[] = ['My topic', '/student/topic.php'];
         $links[] = ['Logs', '/student/logs.php'];
         $links[] = ['Documents', '/student/documents.php'];
+        $links[] = ['Results', '/student/results.php'];
     }
     if ($user['role'] === 'supervisor') {
         $links[] = ['Logs', '/supervisor/logs.php'];
         $links[] = ['Documents', '/documents.php'];
+        $links[] = ['Marks', '/marks.php'];
     }
     if ($user['role'] === 'committee') {
         $links[] = ['Topics', '/committee/topics.php'];
         $links[] = ['Allocation', '/committee/allocate.php'];
         $links[] = ['Deadlines', '/committee/deadlines.php'];
+        $links[] = ['Evaluations', '/committee/evaluations.php'];
+        $links[] = ['Marks', '/marks.php'];
+        $links[] = ['Results', '/committee/results.php'];
         $links[] = ['Documents', '/documents.php'];
+        $links[] = ['Reports', '/reports/index.php'];
+    }
+    if ($user['role'] === 'examiner') {
+        $links[] = ['Marks', '/marks.php'];
     }
     if ($user['role'] === 'admin') {
         $links[] = ['Users', '/admin/users.php'];
         $links[] = ['Campuses', '/campuses.php'];
         $links[] = ['Batches', '/batches.php'];
+        $links[] = ['Reports', '/reports/index.php'];
     }
     $links[] = ['Announcements', '/announcements.php'];
     $links[] = ['Notifications' . ($unread > 0 ? ' (' . $unread . ')' : ''), '/notifications.php'];
