@@ -75,3 +75,37 @@ function abort(int $code, string $message): never
     page_bottom();
     exit;
 }
+// Opens the split sign-in layout: logo and university name on the left, form on the right.
+function auth_page_start(string $title, string $heading, string $tagline = ''): void
+{
+    page_top($title, true);
+    $flash = take_flash();
+    ?>
+<div class="login-split">
+  <section class="login-brand">
+    <img class="login-logo" src="/images/logo.png" alt="University of Poonch Rawalakot logo">
+    <h2>University of Poonch Rawalakot</h2>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-form">
+      <h1><?= e($heading) ?></h1>
+      <?php if ($tagline !== ''): ?>
+        <p class="tagline"><?= e($tagline) ?></p>
+      <?php endif; ?>
+
+      <?php if ($flash): ?>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
+      <?php endif; ?>
+<?php
+}
+
+function auth_page_end(): void
+{
+    ?>
+    </div>
+  </section>
+</div>
+<?php
+    page_bottom();
+}

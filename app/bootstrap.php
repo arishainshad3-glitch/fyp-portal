@@ -49,3 +49,4 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/notify.php';
 require __DIR__ . '/mail.php';
 require __DIR__ . '/results.php';
+require __DIR__ . '/widgets.php';

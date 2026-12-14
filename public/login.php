@@ -7,8 +7,18 @@ if ($user !== null) {
     redirect(dashboard_path($user['role']));
 }
 
-// Read the one-time message here, because this page draws its own layout.
-$flash = take_flash();
+$portals = [
+    'student'    => ['heading' => 'Student Portal Sign In',          'link' => 'Student Login'],
+    'supervisor' => ['heading' => 'Supervisor Portal Sign In',       'link' => 'Supervisor Login'],
+    'committee'  => ['heading' => 'FYP Committee Portal Sign In',    'link' => 'FYP Committee Login'],
+    'examiner'   => ['heading' => 'External Examiner Portal Sign In', 'link' => 'External Examiner Login'],
+    'admin'      => ['heading' => 'Admin Portal Sign In',            'link' => 'Admin Login'],
+];
+
+$portal = (string) ($_GET['portal'] ?? 'student');
+if (!isset($portals[$portal])) {
+    $portal = 'student';
+}
 
 $email = '';
 $errors = [];
@@ -21,32 +31,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Your session expired. Please try again.';
     } elseif ($email === '' || $password === '') {
         $errors[] = 'Enter your email and password.';
-    } elseif (!attempt_login($email, $password)) {
-        $errors[] = 'Incorrect email or password.';
     } else {
-        $signedIn = current_user();
-        redirect(dashboard_path($signedIn['role']));
+        $result = attempt_login($email, $password, $portal);
+
+        if ($result === 'ok') {
+            $signedIn = current_user();
+            redirect(dashboard_path($signedIn['role']));
+        } elseif ($result === 'wrong_portal') {
+            $errors[] = 'This account cannot sign in here. Please use the correct portal from the links below.';
+        } else {
+            $errors[] = 'Incorrect email or password.';
+        }
     }
 }
 
-page_top('Sign in', true);
+auth_page_start('Sign in', $portals[$portal]['heading'], 'Enter your email and password to continue.');
 ?>
-<div class="login-split">
-  <section class="login-brand">
-    <img class="login-logo" src="/images/logo.png" alt="University of Poonch Rawalakot logo">
-    <h2>University of Poonch Rawalakot</h2>
-    <p>Final Year Project Portal for the Department of Computer Science.</p>
-  </section>
-
-  <section class="login-panel">
-    <div class="login-form">
-      <h1>Welcome back</h1>
-      <p class="tagline">Sign in to continue to your dashboard.</p>
-
-      <?php if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
-      <?php endif; ?>
-
       <?php if (isset($_GET['signed_out'])): ?>
         <div class="alert alert-success">You have been signed out.</div>
       <?php endif; ?>
@@ -59,21 +59,32 @@ page_top('Sign in', true);
         </div>
       <?php endif; ?>
 
-      <form method="post" novalidate>
+      <form method="post" action="/login.php?portal=<?= e($portal) ?>" novalidate>
         <?= csrf_field() ?>
         <div class="mb-3">
           <label class="form-label" for="email">Email</label>
           <input class="form-control" type="email" id="email" name="email"
                  value="<?= e($email) ?>" autocomplete="username">
         </div>
-        <div class="mb-4">
+        <div class="mb-3">
           <label class="form-label" for="password">Password</label>
           <input class="form-control" type="password" id="password" name="password"
                  autocomplete="current-password">
         </div>
-        <button class="btn btn-primary w-100 py-2" type="submit">Sign in</button>
+        <div class="login-actions">
+          <button class="btn btn-primary" type="submit">Sign in</button>
+          <a href="/forgot_password.php">Forgot password?</a>
+        </div>
       </form>
-    </div>
-  </section>
-</div>
-<?php page_bottom(); ?>
+
+      <nav class="login-links" aria-label="Other portals">
+        <div class="label">Other portals</div>
+        <ul>
+          <?php foreach ($portals as $key => $info): ?>
+            <?php if ($key !== $portal): ?>
+              <li><a href="/login.php?portal=<?= e($key) ?>"><?= e($info['link']) ?></a></li>
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+<?php auth_page_end(); ?>

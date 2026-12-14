@@ -56,9 +56,10 @@ function current_user(bool $refresh = false): ?array
     return $user;
 }
 
-function attempt_login(string $email, string $password): bool
+// Returns 'ok', 'invalid' or 'wrong_portal'.
+function attempt_login(string $email, string $password, ?string $portal = null): string
 {
-    $stmt = db()->prepare('SELECT id, password_hash, is_active FROM users WHERE email = ?');
+    $stmt = db()->prepare('SELECT id, password_hash, role, is_active FROM users WHERE email = ?');
     $stmt->execute([strtolower(trim($email))]);
     $row = $stmt->fetch();
 
@@ -67,16 +68,20 @@ function attempt_login(string $email, string $password): bool
     $passwordOk = password_verify($password, $hash);
 
     if (!$row || !$passwordOk || (int) $row['is_active'] !== 1) {
-        return false;
+        return 'invalid';
+    }
+
+    // The password is right, but the account belongs to a different portal.
+    if ($portal !== null && $row['role'] !== $portal) {
+        return 'wrong_portal';
     }
 
     session_regenerate_id(true);
     unset($_SESSION['csrf']);
     $_SESSION['user_id'] = (int) $row['id'];
-     current_user(true);
-    return true;
+    current_user(true);
+    return 'ok';
 }
-
 function logout(): void
 {
     $_SESSION = [];
