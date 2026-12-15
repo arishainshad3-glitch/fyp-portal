@@ -587,3 +587,13 @@ a.stat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(39
   border-radius: 50%;
   background: var(--gold);
 }
+/* Document viewer */
+.doc-frame {
+  display: block;
+  width: 100%;
+  height: 78vh;
+  background: #fff;
+  border: 1px solid var(--beige-deep);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(39, 56, 76, 0.06);
+}

@@ -45,7 +45,10 @@ if ($user) {
         $nav['Reports'] = [['Reports', '/reports/index.php', 'bi-file-earmark-pdf']];
     }
     if ($role === 'examiner') {
-        $nav['Evaluation'] = [['Marks', '/marks.php', 'bi-pencil-square']];
+        $nav['Evaluation'] = [
+            ['Marks', '/marks.php', 'bi-pencil-square'],
+            ['Documents', '/documents.php', 'bi-folder2-open'],
+        ];
     }
     if ($role === 'admin') {
         $nav['Administration'] = [

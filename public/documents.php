@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../app/bootstrap.php';
 
-$user = require_role('supervisor', 'committee');
+$user = require_role('supervisor', 'committee', 'examiner');
 $pdo = db();
 
 if ($user['role'] === 'supervisor') {
@@ -11,6 +11,19 @@ if ($user['role'] === 'supervisor') {
          FROM documents d
          JOIN project_groups g ON g.id = d.group_id
          WHERE g.supervisor_id = ?
+         ORDER BY g.name, d.kind, d.version DESC'
+    );
+    $stmt->execute([$user['id']]);
+} elseif ($user['role'] === 'examiner') {
+    $stmt = $pdo->prepare(
+        'SELECT d.id, d.kind, d.version, d.original_name, d.is_late, d.uploaded_at, g.name AS group_name
+         FROM documents d
+         JOIN project_groups g ON g.id = d.group_id
+         WHERE EXISTS (
+             SELECT 1 FROM evaluations ev
+             JOIN evaluation_panel p ON p.evaluation_id = ev.id
+             WHERE ev.group_id = g.id AND p.evaluator_id = ?
+         )
          ORDER BY g.name, d.kind, d.version DESC'
     );
     $stmt->execute([$user['id']]);
@@ -42,6 +55,7 @@ page_top('Documents');
       <td><?= e($row['original_name']) ?></td>
       <td><?= e((string) $row['uploaded_at']) ?></td>
       <td class="text-end">
+        <a class="btn btn-sm btn-primary" href="/view_document.php?id=<?= (int) $row['id'] ?>">View</a>
         <a class="btn btn-sm btn-outline-primary" href="/download.php?id=<?= (int) $row['id'] ?>">Download</a>
       </td>
     </tr>

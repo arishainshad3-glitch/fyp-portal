@@ -237,6 +237,7 @@ page_top('Documents');
       <td><?= number_format($row['size_bytes'] / 1024, 0) ?> KB</td>
       <td><?= e($row['uploader']) ?> &middot; <?= e((string) $row['uploaded_at']) ?></td>
       <td class="text-end">
+        <a class="btn btn-sm btn-primary" href="/view_document.php?id=<?= (int) $row['id'] ?>">View</a>
         <a class="btn btn-sm btn-outline-primary" href="/download.php?id=<?= (int) $row['id'] ?>">Download</a>
       </td>
     </tr>

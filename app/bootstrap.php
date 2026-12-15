@@ -50,3 +50,4 @@ require __DIR__ . '/notify.php';
 require __DIR__ . '/mail.php';
 require __DIR__ . '/results.php';
 require __DIR__ . '/widgets.php';
+require __DIR__ . '/documents.php';
