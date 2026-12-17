@@ -70,6 +70,9 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute();
 $marked = array_column($stmt->fetchAll(), 'd');
+$stmt = $pdo->prepare('SELECT status, COUNT(*) AS total FROM topics GROUP BY status ORDER BY status');
+$stmt->execute();
+$topicCounts = $stmt->fetchAll();
 
 page_top('Dashboard');
 ?>
@@ -148,6 +151,30 @@ page_top('Dashboard');
     <section class="widget">
       <header class="widget-head"><h2><i class="bi bi-calendar3"></i> Calendar</h2></header>
       <div class="widget-body"><?php calendar_widget($marked); ?></div>
+    </section>
+        <section class="widget">
+      <header class="widget-head"><h2><i class="bi bi-pie-chart"></i> Topics by status</h2></header>
+      <div class="widget-body">
+        <?php if ($topicCounts): ?>
+          <canvas id="topicChart" height="170"></canvas>
+          <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+          <script>
+            new Chart(document.getElementById('topicChart'), {
+              type: 'doughnut',
+              data: {
+                labels: <?= json_encode(array_map(static fn (array $r): string => status_label($r['status']), $topicCounts), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                datasets: [{
+                  data: <?= json_encode(array_map(static fn (array $r): int => (int) $r['total'], $topicCounts)) ?>,
+                  backgroundColor: ['#bee3f4', '#e9a23b', '#38804c', '#c9b99a', '#7fbbdd']
+                }]
+              },
+              options: { plugins: { legend: { position: 'bottom' } } }
+            });
+          </script>
+        <?php else: ?>
+          <p class="widget-empty">No topics yet.</p>
+        <?php endif; ?>
+      </div>
     </section>
 
     <section class="widget">

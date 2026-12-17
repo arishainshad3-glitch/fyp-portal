@@ -1,8 +1,6 @@
 <?php
 
 declare(strict_types=1);
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
 
 define('BASE_PATH', dirname(__DIR__));
 
@@ -51,3 +49,4 @@ require __DIR__ . '/mail.php';
 require __DIR__ . '/results.php';
 require __DIR__ . '/widgets.php';
 require __DIR__ . '/documents.php';
+require __DIR__ . '/errors.php';

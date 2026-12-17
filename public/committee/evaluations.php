@@ -5,8 +5,11 @@ require __DIR__ . '/../../app/bootstrap.php';
 $user = require_role('committee');
 $pdo = db();
 
-$stages = ['mid' => 'Mid evaluation', 'final' => 'Final evaluation'];
-
+$stages = [
+    'proposal' => 'Proposal Defence',
+    'mid' => 'Mid evaluation',
+    'final' => 'Final evaluation'
+];
 $stmt = $pdo->prepare('SELECT id, name, supervisor_id FROM project_groups ORDER BY name');
 $stmt->execute();
 $groups = [];
