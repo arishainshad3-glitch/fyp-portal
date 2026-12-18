@@ -72,7 +72,7 @@ php scripts/send-reminders.php
 
 ## Demo video
 
-Demo video: //drive.httpsgoogle.com/file/d/1M5S90IHxeCqnxRNCjZxIeyBc6jtka4v5/view?usp=drive_link
+Demo video: https://drive.google.com/file/d/1M5S90IHxeCqnxRNCjZxIeyBc6jtka4v5/view?usp=sharing
 ## Known limitations
 
 - There is no limit on repeated wrong passwords at sign-in. Only password reset requests are limited.
