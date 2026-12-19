@@ -8,12 +8,14 @@ $uid = (int) $user['id'];
 
 $stmt = $pdo->prepare(
     'SELECT
-        (SELECT COUNT(*) FROM evaluation_panel WHERE evaluator_id = ?) AS total,
+        (SELECT COUNT(*) FROM evaluation_panel p JOIN evaluations ev ON ev.id = p.evaluation_id
+          WHERE p.evaluator_id = ? AND ev.stage = ?) AS total,
         (SELECT COUNT(*) FROM evaluation_panel p JOIN evaluations ev ON ev.id = p.evaluation_id
           WHERE p.evaluator_id = ? AND ev.scheduled_at >= NOW()) AS upcoming,
-        (SELECT COUNT(*) FROM marks WHERE evaluator_id = ?) AS marked'
+        (SELECT COUNT(*) FROM marks m JOIN evaluations ev ON ev.id = m.evaluation_id
+          WHERE m.evaluator_id = ? AND ev.stage = ?) AS marked'
 );
-$stmt->execute([$uid, $uid, $uid]);
+$stmt->execute([$uid, 'final', $uid, $uid, 'final']);
 $stats = $stmt->fetch();
 $pendingMarks = max(0, (int) $stats['total'] - (int) $stats['marked']);
 
@@ -56,7 +58,7 @@ page_top('Dashboard');
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-sm-6 col-xl-4"><?php stat_card('bi-clipboard-check', 'Evaluations on my panel', (string) $stats['total'], 'sky'); ?></div>
+  <div class="col-sm-6 col-xl-4"><?php stat_card('bi-clipboard-check', 'Final evaluations on my panel', (string) $stats['total'], 'sky'); ?></div>
   <div class="col-sm-6 col-xl-4"><?php stat_card('bi-calendar-event', 'Upcoming', (string) $stats['upcoming'], 'sand'); ?></div>
   <div class="col-sm-6 col-xl-4"><?php stat_card('bi-pencil-square', 'Marks still to enter', (string) $pendingMarks, 'gold', '/marks.php'); ?></div>
 </div>
@@ -75,8 +77,10 @@ page_top('Dashboard');
               <td><?= e(ucfirst($row['stage'])) ?></td>
               <td><?= e(short_date($row['scheduled_at'])) ?></td>
               <td><?= e($row['venue']) ?></td>
-              <td>
-                <?php if ((int) $row['marked'] > 0): ?>
+                            <td>
+                <?php if ($row['stage'] !== 'final'): ?>
+                  <span class="badge text-bg-secondary">Not required</span>
+                <?php elseif ((int) $row['marked'] > 0): ?>
                   <span class="badge text-bg-success">Entered</span>
                 <?php else: ?>
                   <span class="badge text-bg-warning">Pending</span>

@@ -18,7 +18,7 @@ Click **Documents**. You see the documents of the groups you evaluate. Click **V
 ## Enter your mark
 
 1. Click **Marks**.
-2. Find the evaluation card for the group.
+2. Find the evaluation card for the group. Only final evaluations appear here, because external examiners mark the final evaluation only.
 3. Enter your mark from 0 to 100, add optional remarks and click **Save mark**.
 4. Entering a mark again for the same evaluation updates it. You cannot enter a second separate mark.
 

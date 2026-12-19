@@ -26,8 +26,14 @@ if ($user['role'] === 'supervisor') {
     );
 }
 $stmt->execute([$user['id']]);
+// Supervisors and external examiners mark the final evaluation only.
+$finalOnly = in_array($user['role'], ['supervisor', 'examiner'], true);
+
 $evaluations = [];
 foreach ($stmt->fetchAll() as $row) {
+    if ($finalOnly && $row['stage'] !== 'final') {
+        continue;
+    }
     $evaluations[(int) $row['id']] = $row;
 }
 
@@ -122,6 +128,8 @@ page_top('Marks');
   </div></div>
 <?php endforeach; ?>
 <?php if (!$evaluations): ?>
-  <p class="text-muted">You have no evaluations to mark yet.</p>
+    <p class="text-muted">
+    <?= $finalOnly ? 'You have no final evaluations to mark yet.' : 'You have no evaluations to mark yet.' ?>
+  </p>
 <?php endif; ?>
 <?php page_bottom(); ?>

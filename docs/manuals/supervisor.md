@@ -25,7 +25,7 @@ Click **Documents**. You see the documents of your own groups. Click **View** to
 ## Enter marks
 
 1. Click **Marks**.
-2. Each evaluation of your groups appears as a card with the date and venue.
+2. Each final evaluation of your groups appears as a card with the date and venue. Supervisors mark the final evaluation only.
 3. Enter your mark from 0 to 100 (up to two decimals), add optional remarks and click **Save mark**.
 4. You can change your mark until the committee publishes the results. After that it is locked.
 

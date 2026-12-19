@@ -73,6 +73,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$hasCommittee || !$hasExaminer) {
         $errors[] = 'The panel needs at least one committee member and one external examiner.';
     }
+        // Two evaluations cannot use the same venue at the same time.
+    if (!$errors) {
+        $stmt = $pdo->prepare(
+            'SELECT COUNT(*) FROM evaluations
+             WHERE venue = ? AND scheduled_at = ? AND NOT (group_id = ? AND stage = ?)'
+        );
+        $stmt->execute([$form['venue'], $when->format('Y-m-d H:i:00'), $groupId, $form['stage']]);
+        if ((int) $stmt->fetchColumn() > 0) {
+            $errors[] = 'That venue is already booked at that time.';
+        }
+    }
 
     if (!$errors) {
         $rescheduled = false;
