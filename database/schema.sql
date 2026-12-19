@@ -220,7 +220,7 @@ CREATE TABLE email_outbox (
 CREATE TABLE evaluations (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   group_id INT UNSIGNED NOT NULL,
-  stage ENUM('mid','final') NOT NULL,
+  stage ENUM('proposal','mid','final') NOT NULL,
   scheduled_at DATETIME NOT NULL,
   venue VARCHAR(120) NOT NULL,
   created_by INT UNSIGNED NOT NULL,
